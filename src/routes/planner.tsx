@@ -2,6 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/vidya/AppShell";
 import { GlassCard, MasteryBar } from "@/components/vidya/ui-bits";
 import { Calendar as CalIcon, Clock, ArrowRight, Lightbulb, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+
+const weekSchedule: Record<string, Array<[string, string]>> = {
+  Mon: [["Physics 45m", "var(--primary)"], ["Chem 30m", "var(--info)"]],
+  Tue: [["Math 60m", "var(--primary)"], ["Physics 20m", "var(--info)"]],
+  Wed: [["Mock Test", "var(--success)"], ["Review 30m", "var(--info)"]],
+  Thu: [["Chemistry 45m", "var(--primary)"], ["English 20m", "#a855f7"]],
+  Fri: [["Math 30m", "var(--primary)"], ["Biology 25m", "var(--success)"]],
+  Sat: [["Video 20m", "#a855f7"], ["Self Study", "var(--info)"]],
+  Sun: [["Mock Review", "var(--success)"]],
+};
 
 export const Route = createFileRoute("/planner")({
   head: () => ({ meta: [{ title: "Study Planner — VidyaAI" }] }),
