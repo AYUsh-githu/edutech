@@ -14,6 +14,10 @@ function TutorPage() {
   const [hintsOpen, setHintsOpen] = useState(2);
   const [mastery, setMastery] = useState(52);
   const [thinking, setThinking] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [showCorrect, setShowCorrect] = useState(false);
+  const [confetti, setConfetti] = useState(false);
+  const [prevMastery, setPrevMastery] = useState(52);
 
   const revealNext = () => {
     setThinking(true);
@@ -21,7 +25,21 @@ function TutorPage() {
       setHintsOpen((h) => Math.min(4, h + 1));
       setMastery((m) => Math.min(100, m + 7));
       setThinking(false);
+      toast("Hint revealed 💡", { description: "Mastery increasing..." });
     }, 700);
+  };
+
+  const handleSubmit = () => {
+    if (selectedAnswer === 1) {
+      setShowCorrect(true);
+      setConfetti(true);
+      setPrevMastery(mastery);
+      setMastery((m) => Math.min(100, m + 9));
+      setTimeout(() => setConfetti(false), 2000);
+      toast.success("Correct! 🎉", { description: "Mastery jumped +9%" });
+    } else if (selectedAnswer !== null) {
+      toast.error("Not quite — try again", { description: "Re-read the hint above." });
+    }
   };
 
   return (
