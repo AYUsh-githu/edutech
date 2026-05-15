@@ -48,10 +48,10 @@ export function AppSidebar() {
             <Link
               key={it.to}
               to={it.to}
-              className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
+              className={`nav-sweep group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
                 active
                   ? "bg-primary/10 text-primary border-l-2 border-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                  : "border-l-2 border-transparent text-muted-foreground hover:text-foreground hover:bg-white/5"
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
