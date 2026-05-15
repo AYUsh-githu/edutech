@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, Play, Brain, FileCheck2, CalendarDays, Languages, ShieldCheck,
   Sparkles, Target, Trophy, Heart,
 } from "lucide-react";
-import { GlassCard, MasteryBar } from "@/components/vidya/ui-bits";
-import { useCursorSpotlight, useReveal } from "@/hooks/use-cursor-spotlight";
+import { GlassCard, MasteryBar, MagneticButton } from "@/components/vidya/ui-bits";
+import { useCursorSpotlight, useReveal, useCountUp } from "@/hooks/use-cursor-spotlight";
 
 export const Route = createFileRoute("/")({
   head: () => ({
