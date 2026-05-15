@@ -63,7 +63,9 @@ function PlannerPage() {
                   </div>
                 ))}
               </div>
-              <button className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-5 py-2.5 text-sm font-semibold">
+              <button
+                onClick={() => toast.loading("Generating your optimal study plan...", { duration: 2000 })}
+                className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-5 py-2.5 text-sm font-semibold hover:bg-primary-glow transition">
                 Generate Optimal Plan <ArrowRight className="w-4 h-4" />
               </button>
             </div>
