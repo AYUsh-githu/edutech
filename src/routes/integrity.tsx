@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AppShell } from "@/components/vidya/AppShell";
 import { GlassCard, MasteryRing } from "@/components/vidya/ui-bits";
 import { Shield, Quote, BookOpen, ArrowRight, Award } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/integrity")({
   head: () => ({ meta: [{ title: "Academic Integrity — VidyaAI" }] }),
