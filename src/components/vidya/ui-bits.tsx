@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useId, useRef } from "react";
 import { TrendingUp, TrendingDown } from "lucide-react";
 
 export function GlassCard({
@@ -87,9 +87,15 @@ export function MasteryBar({ value, color }: { value: number; color?: string }) 
 }
 
 export function MasteryRing({ value, size = 120, label }: { value: number; size?: number; label?: string }) {
+  const uid = useId().replace(/:/g, "");
+  const gradId = `ringGrad-${uid}`;
   const r = (size - 12) / 2;
   const c = 2 * Math.PI * r;
   const offset = c - (value / 100) * c;
+  const angle = (value / 100) * 2 * Math.PI - Math.PI / 2;
+  const dotX = size / 2 + r * Math.cos(angle);
+  const dotY = size / 2 + r * Math.sin(angle);
+
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
@@ -98,7 +104,7 @@ export function MasteryRing({ value, size = 120, label }: { value: number; size?
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke="url(#ringGrad)"
+          stroke={`url(#${gradId})`}
           strokeWidth="8"
           fill="none"
           strokeDasharray={c}
@@ -106,8 +112,17 @@ export function MasteryRing({ value, size = 120, label }: { value: number; size?
           strokeLinecap="round"
           className="transition-all duration-1000"
         />
+        {value > 0 && value < 100 && (
+          <g className="rotate-0">
+            <circle cx={dotX} cy={dotY} r={7} fill="#FF6B2B" opacity="0.3">
+              <animate attributeName="r" values="6;10;6" dur="2s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.4;0.1;0.4" dur="2s" repeatCount="indefinite" />
+            </circle>
+            <circle cx={dotX} cy={dotY} r={3.5} fill="#FF8C5A" />
+          </g>
+        )}
         <defs>
-          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#FF6B2B" />
             <stop offset="100%" stopColor="#FF8C5A" />
           </linearGradient>
@@ -154,5 +169,62 @@ export function LangPill({ name, native, active }: { name: string; native: strin
       <span className="font-medium">{name}</span>
       <span className="ml-2 opacity-60">{native}</span>
     </button>
+  );
+}
+
+export function MagneticButton({
+  children,
+  className = "",
+  onClick,
+}: {
+  children: ReactNode;
+  className?: string;
+  onClick?: () => void;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    el.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+    el.style.transition = "transform 0.1s linear";
+  };
+
+  const handleMouseLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.transform = "translate(0, 0)";
+    el.style.transition = "transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)";
+  };
+
+  return (
+    <button
+      ref={ref}
+      onClick={onClick}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={className}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function SkeletonCard({ lines = 3 }: { lines?: number }) {
+  return (
+    <div className="glass p-6 space-y-3">
+      <div className="h-4 w-1/3 rounded bg-white/10 animate-pulse" />
+      {Array.from({ length: lines }).map((_, i) => (
+        <div
+          key={i}
+          className="h-3 rounded bg-white/5 animate-pulse"
+          style={{ width: `${100 - i * 12}%`, animationDelay: `${i * 100}ms` }}
+        />
+      ))}
+      <div className="h-8 w-24 rounded-full bg-white/10 animate-pulse mt-4" />
+    </div>
   );
 }
