@@ -147,7 +147,7 @@ function TutorPage() {
               <div className="flex gap-3">
                 <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0"><Sparkles className="w-4 h-4 text-primary" /></div>
                 <div className="flex-1">
-                  <div className="rounded-2xl rounded-tl-sm border border-primary/40 bg-primary/5 p-4">
+                  <div className="relative overflow-hidden rounded-2xl rounded-tl-sm border border-primary/40 bg-primary/5 p-4">
                     <div className="text-sm font-semibold mb-2">🧠 Quick Check!</div>
                     <div className="text-sm mb-3">Which of these correctly states Faraday's law?</div>
                     <div className="space-y-2">
