@@ -352,3 +352,43 @@ function FeatureCard({ icon: Icon, title, desc, footer }: { icon: any; title: st
     </GlassCard>
   );
 }
+
+function StarField() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden -z-10">
+      {Array.from({ length: 40 }).map((_, i) => {
+        const x = (i * 37 + 13) % 100;
+        const y = (i * 53 + 7) % 100;
+        const delay = (i * 0.3) % 4;
+        const size = i % 3 === 0 ? 2 : 1.5;
+        return (
+          <span
+            key={i}
+            className="absolute rounded-full bg-primary/60 animate-pulse"
+            style={{
+              left: `${x}%`,
+              top: `${y}%`,
+              width: size,
+              height: size,
+              animationDelay: `${delay}s`,
+              animationDuration: "3s",
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function CountStat({ target, label, suffix = "", decimal = false }: { target: number; label: string; suffix?: string; decimal?: boolean }) {
+  const v = useCountUp(target, 1400);
+  const display = decimal ? (v / 10).toFixed(1) : v.toLocaleString();
+  return (
+    <div className="text-center reveal">
+      <div className="font-display font-extrabold text-5xl text-gradient-orange">
+        {display}{suffix}
+      </div>
+      <div className="text-sm text-muted-foreground mt-2">{label}</div>
+    </div>
+  );
+}
