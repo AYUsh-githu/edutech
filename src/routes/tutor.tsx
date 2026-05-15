@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AppShell } from "@/components/vidya/AppShell";
 import { GlassCard, MasteryBar, MasteryRing, AIThinking } from "@/components/vidya/ui-bits";
 import { Sparkles, Send, Mic, CheckCircle2, Lock, ChevronRight, Volume2, ArrowRight } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/tutor")({
   head: () => ({ meta: [{ title: "AI Tutor — VidyaAI" }] }),
