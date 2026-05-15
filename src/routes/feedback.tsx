@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/vidya/AppShell";
 import { GlassCard, MasteryRing } from "@/components/vidya/ui-bits";
-import { FileText, Code, Presentation, Beaker, Mic, Upload, ArrowRight, Download, Share2, RefreshCw, ChevronDown, Shield } from "lucide-react";
+import { FileText, Code, MonitorPlay, FlaskConical, Mic, Upload, ArrowRight, Download, Share2, RefreshCw, ChevronDown, Shield } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/feedback")({
   head: () => ({ meta: [{ title: "Feedback Studio — VidyaAI" }] }),
