@@ -14,7 +14,8 @@ export const Route = createFileRoute("/progress")({
 });
 
 const velocityData = Array.from({ length: 30 }, (_, i) => ({
-  d: i + 1, q: Math.round(20 + Math.sin(i / 3) * 10 + i * 0.6 + Math.random() * 5),
+  d: i + 1,
+  q: Math.round(20 + Math.sin(i / 3) * 10 + i * 0.6 + (((i * 9301 + 49297) % 233280) / 233280) * 5),
 }));
 const radarData = [
   { subject: "Physics", today: 78, before: 60 },
