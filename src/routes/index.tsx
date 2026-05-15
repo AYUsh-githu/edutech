@@ -100,12 +100,11 @@ function Landing() {
               VidyaAI is your personalised AI tutor, study planner, and feedback coach — available in Hindi, Telugu, Tamil, Bengali, and more. Built for every Indian student.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-6 py-3 font-semibold hover:bg-primary-glow transition"
-              >
-                Start Learning Free <ArrowRight className="w-4 h-4" />
-              </Link>
+              <MagneticButton className="inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-6 py-3 font-semibold hover:bg-primary-glow transition">
+                <Link to="/dashboard" className="inline-flex items-center gap-2">
+                  Start Learning Free <ArrowRight className="w-4 h-4" />
+                </Link>
+              </MagneticButton>
               <button className="inline-flex items-center gap-2 border border-border rounded-full px-6 py-3 font-semibold hover:border-primary/40 transition">
                 <Play className="w-4 h-4" /> Watch Demo
               </button>
