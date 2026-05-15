@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/vidya/AppShell";
 import { GlassCard, MasteryRing } from "@/components/vidya/ui-bits";
-import { FileText, Code, Presentation, Beaker, Mic, Upload, ArrowRight, Download, Share2, RefreshCw, ChevronDown, Shield } from "lucide-react";
+import { FileText, Code, MonitorPlay, FlaskConical, Mic, Upload, ArrowRight, Download, Share2, RefreshCw, ChevronDown, Shield } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/feedback")({
   head: () => ({ meta: [{ title: "Feedback Studio — VidyaAI" }] }),
@@ -12,8 +13,8 @@ export const Route = createFileRoute("/feedback")({
 const tabs = [
   { id: "essay", label: "Essay", icon: FileText },
   { id: "code", label: "Code", icon: Code },
-  { id: "ppt", label: "Presentation", icon: Presentation },
-  { id: "lab", label: "Lab Report", icon: Beaker },
+  { id: "ppt", label: "Presentation", icon: MonitorPlay },
+  { id: "lab", label: "Lab Report", icon: FlaskConical },
   { id: "speech", label: "Speech", icon: Mic },
 ];
 
@@ -64,7 +65,9 @@ function FeedbackPage() {
               </div>
             </div>
 
-            <button className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-xl py-3 font-semibold hover:bg-primary-glow transition">
+            <button
+              onClick={() => toast.success("Feedback generated!", { description: "Your essay scored 87/100 — Excellent!" })}
+              className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-xl py-3 font-semibold hover:bg-primary-glow transition">
               Get Feedback <ArrowRight className="w-4 h-4" />
             </button>
           </GlassCard>

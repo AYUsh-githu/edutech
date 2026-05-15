@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, Play, Brain, FileCheck2, CalendarDays, Languages, ShieldCheck,
   Sparkles, Target, Trophy, Heart,
 } from "lucide-react";
-import { GlassCard, MasteryBar } from "@/components/vidya/ui-bits";
-import { useCursorSpotlight, useReveal } from "@/hooks/use-cursor-spotlight";
+import { GlassCard, MasteryBar, MagneticButton } from "@/components/vidya/ui-bits";
+import { useCursorSpotlight, useReveal, useCountUp } from "@/hooks/use-cursor-spotlight";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,8 +30,27 @@ function Landing() {
     return () => clearInterval(i);
   }, []);
 
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const handleCardMouseMove = (e: React.MouseEvent) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transform = `perspective(1000px) rotateY(${x * 10}deg) rotateX(${-y * 8}deg) scale(1.02)`;
+    el.style.transition = "transform 0.1s linear";
+  };
+  const handleCardMouseLeave = () => {
+    const el = cardRef.current;
+    if (!el) return;
+    el.style.transform = "perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1)";
+    el.style.transition = "transform 0.6s cubic-bezier(0.34,1.56,0.64,1)";
+  };
+
   return (
-    <div className="min-h-screen cursor-spotlight relative overflow-hidden">
+    <div className="min-h-screen cursor-spotlight grain relative overflow-hidden">
+      <StarField />
       {/* Floating orbs */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute -bottom-40 -left-40 w-[700px] h-[700px] rounded-full bg-primary/15 blur-3xl animate-drift" />
@@ -81,12 +100,11 @@ function Landing() {
               VidyaAI is your personalised AI tutor, study planner, and feedback coach — available in Hindi, Telugu, Tamil, Bengali, and more. Built for every Indian student.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-6 py-3 font-semibold hover:bg-primary-glow transition"
-              >
-                Start Learning Free <ArrowRight className="w-4 h-4" />
-              </Link>
+              <MagneticButton className="inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-6 py-3 font-semibold hover:bg-primary-glow transition">
+                <Link to="/dashboard" className="inline-flex items-center gap-2">
+                  Start Learning Free <ArrowRight className="w-4 h-4" />
+                </Link>
+              </MagneticButton>
               <button className="inline-flex items-center gap-2 border border-border rounded-full px-6 py-3 font-semibold hover:border-primary/40 transition">
                 <Play className="w-4 h-4" /> Watch Demo
               </button>
@@ -99,7 +117,7 @@ function Landing() {
           </div>
 
           {/* Hero card */}
-          <div className="relative reveal">
+          <div ref={cardRef} onMouseMove={handleCardMouseMove} onMouseLeave={handleCardMouseLeave} className="relative reveal" style={{ transformStyle: "preserve-3d" }}>
             <GlassCard glow className="relative">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
@@ -277,17 +295,10 @@ function Landing() {
       {/* STATS */}
       <section className="relative px-6 lg:px-12 py-20">
         <div className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { v: "50,000+", l: "Students" },
-            { v: "12", l: "Languages" },
-            { v: "4.9★", l: "Avg. Rating" },
-            { v: "89%", l: "Improved Grades" },
-          ].map((s) => (
-            <div key={s.l} className="text-center reveal">
-              <div className="font-display font-extrabold text-5xl text-gradient-orange">{s.v}</div>
-              <div className="text-sm text-muted-foreground mt-2">{s.l}</div>
-            </div>
-          ))}
+          <CountStat target={50000} suffix="+" label="Students" />
+          <CountStat target={12} label="Languages" />
+          <CountStat target={49} label="Avg. Rating" decimal />
+          <CountStat target={89} suffix="%" label="Improved Grades" />
         </div>
       </section>
 
@@ -298,9 +309,11 @@ function Landing() {
         }}>
           <h2 className="font-display font-bold text-4xl lg:text-5xl">Ready to transform how you learn?</h2>
           <p className="mt-4 text-muted-foreground">Join the AI learning revolution made for Bharat.</p>
-          <Link to="/dashboard" className="inline-flex items-center gap-2 mt-8 bg-primary text-primary-foreground rounded-full px-8 py-4 font-semibold text-lg hover:bg-primary-glow transition">
-            Start Free Today <ArrowRight className="w-5 h-5" />
-          </Link>
+          <MagneticButton className="inline-flex items-center gap-2 mt-8 bg-primary text-primary-foreground rounded-full px-8 py-4 font-semibold text-lg hover:bg-primary-glow transition">
+            <Link to="/dashboard" className="inline-flex items-center gap-2">
+              Start Free Today <ArrowRight className="w-5 h-5" />
+            </Link>
+          </MagneticButton>
           <div className="mt-4 text-xs text-muted-foreground">No credit card • Works in your language • Loved by students</div>
         </div>
       </section>
@@ -337,5 +350,45 @@ function FeatureCard({ icon: Icon, title, desc, footer }: { icon: any; title: st
       <p className="text-sm text-muted-foreground mt-2 mb-5">{desc}</p>
       <div>{footer}</div>
     </GlassCard>
+  );
+}
+
+function StarField() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden -z-10">
+      {Array.from({ length: 40 }).map((_, i) => {
+        const x = (i * 37 + 13) % 100;
+        const y = (i * 53 + 7) % 100;
+        const delay = (i * 0.3) % 4;
+        const size = i % 3 === 0 ? 2 : 1.5;
+        return (
+          <span
+            key={i}
+            className="absolute rounded-full bg-primary/60 animate-pulse"
+            style={{
+              left: `${x}%`,
+              top: `${y}%`,
+              width: size,
+              height: size,
+              animationDelay: `${delay}s`,
+              animationDuration: "3s",
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function CountStat({ target, label, suffix = "", decimal = false }: { target: number; label: string; suffix?: string; decimal?: boolean }) {
+  const v = useCountUp(target, 1400);
+  const display = decimal ? (v / 10).toFixed(1) : v.toLocaleString();
+  return (
+    <div className="text-center reveal">
+      <div className="font-display font-extrabold text-5xl text-gradient-orange">
+        {display}{suffix}
+      </div>
+      <div className="text-sm text-muted-foreground mt-2">{label}</div>
+    </div>
   );
 }

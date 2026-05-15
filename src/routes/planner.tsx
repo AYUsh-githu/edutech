@@ -2,6 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/vidya/AppShell";
 import { GlassCard, MasteryBar } from "@/components/vidya/ui-bits";
 import { Calendar as CalIcon, Clock, ArrowRight, Lightbulb, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+
+const weekSchedule: Record<string, Array<[string, string]>> = {
+  Mon: [["Physics 45m", "var(--primary)"], ["Chem 30m", "var(--info)"]],
+  Tue: [["Math 60m", "var(--primary)"], ["Physics 20m", "var(--info)"]],
+  Wed: [["Mock Test", "var(--success)"], ["Review 30m", "var(--info)"]],
+  Thu: [["Chemistry 45m", "var(--primary)"], ["English 20m", "#a855f7"]],
+  Fri: [["Math 30m", "var(--primary)"], ["Biology 25m", "var(--success)"]],
+  Sat: [["Video 20m", "#a855f7"], ["Self Study", "var(--info)"]],
+  Sun: [["Mock Review", "var(--success)"]],
+};
 
 export const Route = createFileRoute("/planner")({
   head: () => ({ meta: [{ title: "Study Planner — VidyaAI" }] }),
@@ -52,7 +63,9 @@ function PlannerPage() {
                   </div>
                 ))}
               </div>
-              <button className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-5 py-2.5 text-sm font-semibold">
+              <button
+                onClick={() => toast.loading("Generating your optimal study plan...", { duration: 2000 })}
+                className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-5 py-2.5 text-sm font-semibold hover:bg-primary-glow transition">
                 Generate Optimal Plan <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -91,17 +104,12 @@ function PlannerPage() {
         <GlassCard className="reveal">
           <h3 className="font-display font-bold text-lg mb-4">This Week</h3>
           <div className="grid grid-cols-7 gap-2">
-            {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d, i) => (
-              <div key={d} className="space-y-2">
-                <div className="text-xs text-muted-foreground text-center">{d}</div>
-                {[
-                  ["Physics 45m", "var(--primary)"],
-                  ["Chem 30m", "var(--info)"],
-                  i === 2 && ["Mock Test", "var(--success)"],
-                  i === 5 && ["Video 20m", "#a855f7"],
-                ].filter(Boolean).map((p, j) => (
-                  <div key={j} className="text-[10px] px-2 py-1.5 rounded-md border-l-2 bg-white/[0.03]" style={{ borderColor: (p as any)[1] }}>
-                    {(p as any)[0]}
+            {Object.entries(weekSchedule).map(([day, sessions]) => (
+              <div key={day} className="space-y-2">
+                <div className="text-xs text-muted-foreground text-center">{day}</div>
+                {sessions.map(([label, color], j) => (
+                  <div key={j} className="text-[10px] px-2 py-1.5 rounded-md border-l-2 bg-white/[0.03]" style={{ borderColor: color }}>
+                    {label}
                   </div>
                 ))}
               </div>
