@@ -90,10 +90,13 @@ function TutorPage() {
                         open ? "bg-white/5 border-border" : next ? "bg-primary/5 border-dashed border-primary/40" : "bg-white/[0.02] border-border opacity-40"
                       }`}>
                         {open && (
-                          <div className="absolute inset-0 -translate-x-full pointer-events-none" style={{
-                            background: "linear-gradient(90deg, transparent, rgba(255,107,43,0.25), transparent)",
-                            animation: "shimmer 1.5s ease-out 1",
-                          }} />
+                          <div
+                            className="absolute top-0 w-[40%] h-full pointer-events-none"
+                            style={{
+                              background: "linear-gradient(90deg, transparent, rgba(255,107,43,0.35), transparent)",
+                              animation: "sweepReveal 1.4s cubic-bezier(0.16,1,0.3,1) 1",
+                            }}
+                          />
                         )}
                         <div className="flex items-start gap-2">
                           {open ? <CheckCircle2 className="w-4 h-4 text-[var(--success)] mt-0.5 shrink-0" /> :
