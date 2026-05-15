@@ -13,8 +13,8 @@ export const Route = createFileRoute("/feedback")({
 const tabs = [
   { id: "essay", label: "Essay", icon: FileText },
   { id: "code", label: "Code", icon: Code },
-  { id: "ppt", label: "Presentation", icon: Presentation },
-  { id: "lab", label: "Lab Report", icon: Beaker },
+  { id: "ppt", label: "Presentation", icon: MonitorPlay },
+  { id: "lab", label: "Lab Report", icon: FlaskConical },
   { id: "speech", label: "Speech", icon: Mic },
 ];
 
