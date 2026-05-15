@@ -295,17 +295,10 @@ function Landing() {
       {/* STATS */}
       <section className="relative px-6 lg:px-12 py-20">
         <div className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { v: "50,000+", l: "Students" },
-            { v: "12", l: "Languages" },
-            { v: "4.9★", l: "Avg. Rating" },
-            { v: "89%", l: "Improved Grades" },
-          ].map((s) => (
-            <div key={s.l} className="text-center reveal">
-              <div className="font-display font-extrabold text-5xl text-gradient-orange">{s.v}</div>
-              <div className="text-sm text-muted-foreground mt-2">{s.l}</div>
-            </div>
-          ))}
+          <CountStat target={50000} suffix="+" label="Students" />
+          <CountStat target={12} label="Languages" />
+          <CountStat target={49} label="Avg. Rating" decimal />
+          <CountStat target={89} suffix="%" label="Improved Grades" />
         </div>
       </section>
 
@@ -316,9 +309,11 @@ function Landing() {
         }}>
           <h2 className="font-display font-bold text-4xl lg:text-5xl">Ready to transform how you learn?</h2>
           <p className="mt-4 text-muted-foreground">Join the AI learning revolution made for Bharat.</p>
-          <Link to="/dashboard" className="inline-flex items-center gap-2 mt-8 bg-primary text-primary-foreground rounded-full px-8 py-4 font-semibold text-lg hover:bg-primary-glow transition">
-            Start Free Today <ArrowRight className="w-5 h-5" />
-          </Link>
+          <MagneticButton className="inline-flex items-center gap-2 mt-8 bg-primary text-primary-foreground rounded-full px-8 py-4 font-semibold text-lg hover:bg-primary-glow transition">
+            <Link to="/dashboard" className="inline-flex items-center gap-2">
+              Start Free Today <ArrowRight className="w-5 h-5" />
+            </Link>
+          </MagneticButton>
           <div className="mt-4 text-xs text-muted-foreground">No credit card • Works in your language • Loved by students</div>
         </div>
       </section>
