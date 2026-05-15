@@ -155,15 +155,61 @@ function TutorPage() {
                         "EMF = magnetic field × current",
                         "Induced EMF equals the rate of change of magnetic flux",
                         "EMF is proportional to coil resistance",
-                      ].map((opt, i) => (
-                        <button key={i} className="w-full text-left text-sm px-3 py-2 rounded-lg bg-white/5 border border-border hover:border-primary/40 transition">
-                          {opt}
-                        </button>
-                      ))}
+                      ].map((opt, i) => {
+                        const isSel = selectedAnswer === i;
+                        const isRight = showCorrect && i === 1;
+                        return (
+                          <button
+                            key={i}
+                            onClick={() => setSelectedAnswer(i)}
+                            className={`w-full text-left text-sm px-3 py-2 rounded-lg border transition ${
+                              isRight
+                                ? "bg-[var(--success)]/15 border-[var(--success)]/50 text-[var(--success)]"
+                                : isSel
+                                ? "bg-primary/15 border-primary/50"
+                                : "bg-white/5 border-border hover:border-primary/40"
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
                     </div>
-                    <button className="mt-3 inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-primary text-primary-foreground font-semibold">
+                    <button
+                      onClick={handleSubmit}
+                      disabled={selectedAnswer === null}
+                      className="mt-3 inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-primary text-primary-foreground font-semibold disabled:opacity-50">
                       Submit Answer <ArrowRight className="w-3 h-3" />
                     </button>
+
+                    {showCorrect && (
+                      <div className="mt-3 p-3 rounded-lg bg-[var(--success)]/10 border border-[var(--success)]/30 animate-fade-up">
+                        <div className="text-sm font-semibold text-[var(--success)]">✅ Excellent! Perfect answer!</div>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          Mastery updated: {prevMastery}% → {mastery}%
+                        </div>
+                      </div>
+                    )}
+
+                    {confetti && (
+                      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                        {Array.from({ length: 18 }).map((_, i) => {
+                          const colors = ["#FF6B2B", "#FF8C5A", "#22C55E", "#3B82F6", "#F59E0B"];
+                          const left = (i * 37) % 100;
+                          return (
+                            <span
+                              key={i}
+                              className="absolute bottom-0 w-1.5 h-1.5 rounded-full"
+                              style={{
+                                left: `${left}%`,
+                                background: colors[i % colors.length],
+                                animation: `confetti 1.6s cubic-bezier(0.16,1,0.3,1) ${i * 40}ms 1 forwards`,
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
