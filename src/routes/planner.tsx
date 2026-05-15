@@ -102,17 +102,12 @@ function PlannerPage() {
         <GlassCard className="reveal">
           <h3 className="font-display font-bold text-lg mb-4">This Week</h3>
           <div className="grid grid-cols-7 gap-2">
-            {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d, i) => (
-              <div key={d} className="space-y-2">
-                <div className="text-xs text-muted-foreground text-center">{d}</div>
-                {[
-                  ["Physics 45m", "var(--primary)"],
-                  ["Chem 30m", "var(--info)"],
-                  i === 2 && ["Mock Test", "var(--success)"],
-                  i === 5 && ["Video 20m", "#a855f7"],
-                ].filter(Boolean).map((p, j) => (
-                  <div key={j} className="text-[10px] px-2 py-1.5 rounded-md border-l-2 bg-white/[0.03]" style={{ borderColor: (p as any)[1] }}>
-                    {(p as any)[0]}
+            {Object.entries(weekSchedule).map(([day, sessions]) => (
+              <div key={day} className="space-y-2">
+                <div className="text-xs text-muted-foreground text-center">{day}</div>
+                {sessions.map(([label, color], j) => (
+                  <div key={j} className="text-[10px] px-2 py-1.5 rounded-md border-l-2 bg-white/[0.03]" style={{ borderColor: color }}>
+                    {label}
                   </div>
                 ))}
               </div>
