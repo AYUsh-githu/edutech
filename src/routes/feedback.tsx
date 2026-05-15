@@ -65,7 +65,9 @@ function FeedbackPage() {
               </div>
             </div>
 
-            <button className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-xl py-3 font-semibold hover:bg-primary-glow transition">
+            <button
+              onClick={() => toast.success("Feedback generated!", { description: "Your essay scored 87/100 — Excellent!" })}
+              className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-xl py-3 font-semibold hover:bg-primary-glow transition">
               Get Feedback <ArrowRight className="w-4 h-4" />
             </button>
           </GlassCard>
