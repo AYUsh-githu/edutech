@@ -30,8 +30,27 @@ function Landing() {
     return () => clearInterval(i);
   }, []);
 
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const handleCardMouseMove = (e: React.MouseEvent) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transform = `perspective(1000px) rotateY(${x * 10}deg) rotateX(${-y * 8}deg) scale(1.02)`;
+    el.style.transition = "transform 0.1s linear";
+  };
+  const handleCardMouseLeave = () => {
+    const el = cardRef.current;
+    if (!el) return;
+    el.style.transform = "perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1)";
+    el.style.transition = "transform 0.6s cubic-bezier(0.34,1.56,0.64,1)";
+  };
+
   return (
-    <div className="min-h-screen cursor-spotlight relative overflow-hidden">
+    <div className="min-h-screen cursor-spotlight grain relative overflow-hidden">
+      <StarField />
       {/* Floating orbs */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute -bottom-40 -left-40 w-[700px] h-[700px] rounded-full bg-primary/15 blur-3xl animate-drift" />
