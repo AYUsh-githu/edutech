@@ -9,13 +9,12 @@
 
 ## Last Action
 
-Initialized GSD directory structure and files in vidyaai-tutor.
+Codebase mapping complete. Generated ARCHITECTURE.md and STACK.md. Verified production build compiles successfully.
 
 ## Next Steps
 
 1. Start Phase 3 of /new-project (Deep Questioning) to align on requirements.
 2. Finalize SPEC.md based on user requirements.
-3. Run /map to map the existing brownfield codebase.
 
 ## Active Decisions
 
