@@ -3,6 +3,8 @@ import { useState } from "react";
 import { AppShell } from "@/components/vidya/AppShell";
 import { GlassCard } from "@/components/vidya/ui-bits";
 import { Check, Volume2 } from "lucide-react";
+import { useStudent } from "@/context/StudentContext";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/languages")({
   head: () => ({ meta: [{ title: "Language & Voice — VidyaAI" }] }),
@@ -25,7 +27,13 @@ const LANGS = [
 ];
 
 function LanguagesPage() {
-  const [active, setActive] = useState("Hindi");
+  const { profile, updateProfile } = useStudent();
+  const active = profile.language;
+  const setActive = (lang: string) => {
+    updateProfile({ language: lang });
+    toast.success(`Language updated to ${lang}`);
+  };
+
   return (
     <AppShell title="Language & Voice">
       <div className="max-w-5xl mx-auto space-y-6">

@@ -28,14 +28,33 @@ const subjects = ["Physics","Chemistry","Mathematics","Biology","English"];
 const weeks = 12;
 
 function ProgressPage() {
+  const [range, setRange] = useState(1); // 0=7D, 1=30D, 2=3M, 3=All
+  const ranges = ["7D", "30D", "3M", "All"];
+
   return (
     <AppShell title="My Progress">
       <div className="space-y-6">
         <div className="reveal flex items-center justify-between flex-wrap gap-3">
           <p className="text-muted-foreground">Your learning journey, mapped in detail.</p>
-          <div className="flex gap-1 p-1 rounded-full bg-white/5 border border-border">
-            {["7D","30D","3M","All"].map((r, i) => (
-              <button key={r} className={`text-xs px-3 py-1.5 rounded-full ${i === 1 ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{r}</button>
+          <div className="relative flex gap-1 p-1 rounded-full bg-white/5 border border-border">
+            {/* Sliding background indicator */}
+            <div
+              className="absolute top-1 h-[calc(100%-8px)] rounded-full bg-primary transition-all duration-300"
+              style={{
+                left: `calc(${range} * 25% + 4px)`,
+                width: "calc(25% - 8px)",
+              }}
+            />
+            {ranges.map((r, i) => (
+              <button
+                key={r}
+                onClick={() => setRange(i)}
+                className={`relative z-10 text-xs px-3 py-1.5 rounded-full transition-colors duration-200 ${
+                  i === range ? "text-primary-foreground font-semibold" : "text-muted-foreground"
+                }`}
+              >
+                {r}
+              </button>
             ))}
           </div>
         </div>

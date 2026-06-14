@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, Play, Brain, FileCheck2, CalendarDays, Languages, ShieldCheck,
+  ArrowRight, Brain, FileCheck2, CalendarDays, Languages, ShieldCheck,
   Sparkles, Target, Trophy, Heart,
 } from "lucide-react";
 import { GlassCard, MasteryBar, MagneticButton } from "@/components/vidya/ui-bits";
 import { useCursorSpotlight, useReveal, useCountUp } from "@/hooks/use-cursor-spotlight";
+import { useStudent } from "@/context/StudentContext";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/")(({
   head: () => ({
     meta: [
       { title: "VidyaAI — AI-Powered Learning Companion for Bharat" },
@@ -17,13 +18,35 @@ export const Route = createFileRoute("/")({
     ],
   }),
   component: Landing,
-});
+}));
 
 const cyclingWords = ["In Your Language.", "At Your Pace.", "With AI Mastery."];
+
+function ScrollProgressBar() {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    const handler = () => {
+      const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+      setProgress((scrollTop / (scrollHeight - clientHeight)) * 100);
+    };
+    window.addEventListener("scroll", handler, { passive: true });
+    return () => window.removeEventListener("scroll", handler);
+  }, []);
+  return (
+    <div className="fixed top-0 left-0 right-0 h-[2px] z-[99999] bg-white/5">
+      <div
+        className="h-full bg-gradient-to-r from-primary to-primary-glow transition-none"
+        style={{ width: `${progress}%` }}
+      />
+    </div>
+  );
+}
 
 function Landing() {
   useCursorSpotlight();
   useReveal();
+  const { isSignedIn } = useStudent();
+  const getStartedPath = isSignedIn ? "/dashboard" : "/signin";
   const [wordIdx, setWordIdx] = useState(0);
   useEffect(() => {
     const i = setInterval(() => setWordIdx((w) => (w + 1) % cyclingWords.length), 2400);
@@ -49,7 +72,8 @@ function Landing() {
   };
 
   return (
-    <div className="min-h-screen cursor-spotlight grain relative overflow-hidden">
+    <div className="min-h-screen cursor-spotlight grain relative overflow-hidden animate-page-landing">
+      <ScrollProgressBar />
       <StarField />
       {/* Floating orbs */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
@@ -58,7 +82,7 @@ function Landing() {
       </div>
 
       {/* Nav */}
-      <nav className="relative z-20 flex items-center justify-between px-6 lg:px-12 py-5">
+      <nav className="relative z-20 flex items-center gap-12 px-6 lg:px-12 py-5">
         <Link to="/" className="flex items-center gap-2">
           <span className="relative w-2.5 h-2.5">
             <span className="absolute inset-0 rounded-full bg-primary animate-pulse-glow" />
@@ -72,15 +96,6 @@ function Landing() {
           <a href="#languages" className="hover:text-primary transition">Languages</a>
           <a href="#pricing" className="hover:text-primary transition">Pricing</a>
         </div>
-        <div className="flex items-center gap-3">
-          <Link to="/dashboard" className="text-sm text-muted-foreground hover:text-foreground transition hidden sm:inline">Sign In</Link>
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground rounded-full px-5 py-2.5 text-sm font-semibold hover:bg-primary-glow transition"
-          >
-            Get Started <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
       </nav>
 
       {/* HERO */}
@@ -92,33 +107,30 @@ function Landing() {
             </div>
             <h1 className="mt-6 font-display font-extrabold text-5xl lg:text-7xl leading-[1.05]">
               Learn Smarter.<br />
-              <span key={wordIdx} className="text-gradient-orange inline-block animate-fade-up">
+              <span key={wordIdx} className="text-gradient-orange inline-block animate-word-flip">
                 {cyclingWords[wordIdx]}
               </span>
             </h1>
             <p className="mt-6 text-lg text-muted-foreground max-w-xl">
               VidyaAI is your personalised AI tutor, study planner, and feedback coach — available in Hindi, Telugu, Tamil, Bengali, and more. Built for every Indian student.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <MagneticButton className="inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-6 py-3 font-semibold hover:bg-primary-glow transition">
-                <Link to="/dashboard" className="inline-flex items-center gap-2">
-                  Start Learning Free <ArrowRight className="w-4 h-4" />
-                </Link>
-              </MagneticButton>
-              <button className="inline-flex items-center gap-2 border border-border rounded-full px-6 py-3 font-semibold hover:border-primary/40 transition">
-                <Play className="w-4 h-4" /> Watch Demo
-              </button>
+            <div className="mt-8">
+              <Link to={getStartedPath} className="inline-block rounded-full">
+                <MagneticButton as="div" className="inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-6 py-3 font-semibold hover:bg-primary-glow transition cursor-pointer btn-shine clay-btn">
+                  {isSignedIn ? "Go to Dashboard" : "Start Learning Free"} <ArrowRight className="w-4 h-4" />
+                </MagneticButton>
+              </Link>
             </div>
             <div className="mt-8 flex flex-wrap gap-2">
               {["🎓 50,000+ students", "📚 12 Indian languages", "⭐ 4.9/5 rating"].map((t) => (
-                <span key={t} className="text-xs px-3 py-1.5 rounded-full bg-white/5 border border-border text-muted-foreground">{t}</span>
+                <span key={t} className="text-xs px-3 py-1.5 rounded-full bg-white/5 border border-border text-muted-foreground hover-lift clay-badge">{t}</span>
               ))}
             </div>
           </div>
 
           {/* Hero card */}
           <div ref={cardRef} onMouseMove={handleCardMouseMove} onMouseLeave={handleCardMouseLeave} className="relative reveal" style={{ transformStyle: "preserve-3d" }}>
-            <GlassCard glow className="relative">
+            <GlassCard glow className="relative" noTilt>
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
                   <Brain className="w-4 h-4 text-primary" />
@@ -176,6 +188,7 @@ function Landing() {
               icon={Brain} title="AI Concept Coach"
               desc="Step-by-step hints that build understanding, not dependence. Track mastery per topic."
               footer={<MasteryBar value={72} />}
+              delay="0ms"
             />
             <FeatureCard
               icon={FileCheck2} title="Rubric-Aware Feedback"
@@ -191,6 +204,7 @@ function Landing() {
                   ))}
                 </div>
               }
+              delay="80ms"
             />
             <FeatureCard
               icon={CalendarDays} title="Spaced Repetition Planner"
@@ -204,6 +218,7 @@ function Landing() {
                   ))}
                 </div>
               }
+              delay="160ms"
             />
             <FeatureCard
               icon={Languages} title="12 Indian Languages"
@@ -217,6 +232,7 @@ function Landing() {
                   </div>
                 </div>
               }
+              delay="240ms"
             />
             <FeatureCard
               icon={ShieldCheck} title="Academic Integrity Suite"
@@ -226,11 +242,13 @@ function Landing() {
                   ✓ 98.3% originality
                 </span>
               }
+              delay="320ms"
             />
             <FeatureCard
               icon={Sparkles} title="Personalised Insights"
               desc="VidyaAI learns how you learn — best study times, weak areas, ideal pace — and adapts continuously."
               footer={<div className="text-xs text-muted-foreground">"You learn 23% faster at 7 PM"</div>}
+              delay="400ms"
             />
           </div>
         </div>
@@ -309,11 +327,11 @@ function Landing() {
         }}>
           <h2 className="font-display font-bold text-4xl lg:text-5xl">Ready to transform how you learn?</h2>
           <p className="mt-4 text-muted-foreground">Join the AI learning revolution made for Bharat.</p>
-          <MagneticButton className="inline-flex items-center gap-2 mt-8 bg-primary text-primary-foreground rounded-full px-8 py-4 font-semibold text-lg hover:bg-primary-glow transition">
-            <Link to="/dashboard" className="inline-flex items-center gap-2">
-              Start Free Today <ArrowRight className="w-5 h-5" />
-            </Link>
-          </MagneticButton>
+          <Link to={getStartedPath} className="inline-block rounded-full mt-8">
+            <MagneticButton as="div" className="inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-8 py-4 font-semibold text-lg hover:bg-primary-glow transition cursor-pointer btn-shine clay-btn">
+              {isSignedIn ? "Go to Dashboard" : "Start Free Today"} <ArrowRight className="w-5 h-5" />
+            </MagneticButton>
+          </Link>
           <div className="mt-4 text-xs text-muted-foreground">No credit card • Works in your language • Loved by students</div>
         </div>
       </section>
@@ -339,9 +357,9 @@ function Landing() {
   );
 }
 
-function FeatureCard({ icon: Icon, title, desc, footer }: { icon: any; title: string; desc: string; footer: React.ReactNode }) {
+function FeatureCard({ icon: Icon, title, desc, footer, delay = "0ms" }: { icon: any; title: string; desc: string; footer: React.ReactNode; delay?: string }) {
   return (
-    <GlassCard className="reveal">
+    <GlassCard className="reveal hover-lift" style={{ transitionDelay: delay }} noTilt={false}>
       <div className="w-11 h-11 rounded-xl bg-primary/15 flex items-center justify-center mb-4 relative">
         <div className="absolute inset-0 rounded-xl bg-primary/20 blur-md" />
         <Icon className="w-5 h-5 text-primary relative" />
@@ -381,10 +399,24 @@ function StarField() {
 }
 
 function CountStat({ target, label, suffix = "", decimal = false }: { target: number; label: string; suffix?: string; decimal?: boolean }) {
-  const v = useCountUp(target, 1400);
+  const [started, setStarted] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const v = useCountUp(started ? target : 0, 1400);
   const display = decimal ? (v / 10).toFixed(1) : v.toLocaleString();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setStarted(true); io.disconnect(); } },
+      { threshold: 0.5 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className="text-center reveal">
+    <div ref={ref} className="text-center reveal">
       <div className="font-display font-extrabold text-5xl text-gradient-orange">
         {display}{suffix}
       </div>

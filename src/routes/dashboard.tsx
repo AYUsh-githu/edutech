@@ -1,19 +1,78 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { AppShell } from "@/components/vidya/AppShell";
 import { GlassCard, MasteryRing, MasteryBar, StatCard } from "@/components/vidya/ui-bits";
 import { Flame, BookOpen, Clock, Target, Sparkles, Send, Trophy, Star, Globe, Lock, Award } from "lucide-react";
+import { useStudent, getFirstName, daysUntilExam } from "@/context/StudentContext";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — VidyaAI" }] }),
   component: Dashboard,
 });
 
+function TopicItem({ title, subj, mastery, btn, color }: { title: string; subj: string; mastery: number; btn: string; color: string }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div
+      className="rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 transition-all duration-300 cursor-pointer group overflow-hidden"
+      onClick={() => setExpanded(!expanded)}
+    >
+      <div className="flex items-center gap-4 p-4">
+        <div className="w-1 h-12 rounded-full shrink-0" style={{ background: color }} />
+        <div className="flex-1 min-w-0">
+          <div className="font-medium truncate">{title}</div>
+          <div className="text-xs text-muted-foreground mt-0.5">{subj} · Mastery {mastery}%</div>
+          <div className="mt-2 max-w-xs"><MasteryBar value={mastery} /></div>
+        </div>
+        <button
+          onClick={(e) => { e.stopPropagation(); }}
+          className="text-xs px-3 py-2 rounded-full bg-primary text-primary-foreground font-semibold hover:bg-primary-glow transition shrink-0 btn-shine"
+        >
+          {btn}
+        </button>
+      </div>
+      {expanded && (
+        <div className="px-4 pb-4 pt-0 border-t border-border animate-fade-up">
+          <div className="grid grid-cols-3 gap-3 mt-3 text-xs text-center">
+            <div className="p-2 rounded-lg bg-white/[0.03]">
+              <div className="text-muted-foreground">Est. Time</div>
+              <div className="font-semibold mt-0.5">30 min</div>
+            </div>
+            <div className="p-2 rounded-lg bg-white/[0.03]">
+              <div className="text-muted-foreground">Difficulty</div>
+              <div className="font-semibold mt-0.5 text-[var(--warning)]">Medium</div>
+            </div>
+            <div className="p-2 rounded-lg bg-white/[0.03]">
+              <div className="text-muted-foreground">Last studied</div>
+              <div className="font-semibold mt-0.5">3 days ago</div>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground mt-3 italic">
+            VidyaAI recommends: Focus on practice problems for this topic to boost your mastery above 70%.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Dashboard() {
+  const { profile } = useStudent();
+  const firstName = getFirstName(profile.name);
+  const examDays = daysUntilExam(profile.examDate);
+
+  // Time-based greeting
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const greetingEmoji = hour < 12 ? "☀️" : hour < 17 ? "🌤️" : "🌙";
+
   return (
     <AppShell title="Dashboard">
       <div className="space-y-6">
         <div className="reveal">
-          <h2 className="font-display font-bold text-2xl lg:text-3xl">Good morning, Aryan! ☀️</h2>
+          <h2 className="font-display font-bold text-2xl lg:text-3xl">
+            {greeting}, {firstName}! {greetingEmoji}
+          </h2>
           <p className="text-muted-foreground mt-1">You have 3 topics to revise today. Let's keep the streak alive.</p>
         </div>
 
@@ -21,7 +80,7 @@ function Dashboard() {
           <StatCard icon={Target} label="Mastery Score" value="74%" trend={{ dir: "up", text: "+6%" }} color="primary" />
           <StatCard icon={Flame} label="Study Streak" value="7 days" trend={{ dir: "up", text: "Best!" }} color="warning" />
           <StatCard icon={BookOpen} label="Topics Covered" value="42 / 68" color="success" />
-          <StatCard icon={Clock} label="Next Exam" value="12 days" color="warning" />
+          <StatCard icon={Clock} label="Next Exam" value={`${examDays} days`} color="warning" />
         </div>
 
         <div className="grid lg:grid-cols-[1.5fr_1fr] gap-6">
@@ -37,17 +96,7 @@ function Dashboard() {
                 { title: "Integration by Parts", subj: "Mathematics", mastery: 68, btn: "Practice", color: "var(--warning)" },
                 { title: "Electromagnetic Induction", subj: "Physics", mastery: 82, btn: "Quick Test", color: "var(--success)" },
               ].map((t) => (
-                <div key={t.title} className="flex items-center gap-4 p-4 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 transition group">
-                  <div className="w-1 h-12 rounded-full" style={{ background: t.color }} />
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium truncate">{t.title}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{t.subj} · Mastery {t.mastery}%</div>
-                    <div className="mt-2 max-w-xs"><MasteryBar value={t.mastery} /></div>
-                  </div>
-                  <button className="text-xs px-3 py-2 rounded-full bg-primary text-primary-foreground font-semibold hover:bg-primary-glow transition shrink-0">
-                    {t.btn}
-                  </button>
-                </div>
+                <TopicItem key={t.title} {...t} />
               ))}
             </div>
           </GlassCard>

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/vidya/AppShell";
-import { GlassCard, MasteryRing } from "@/components/vidya/ui-bits";
+import { GlassCard, MasteryRing, RippleButton } from "@/components/vidya/ui-bits";
 import { Shield, Quote, BookOpen, ArrowRight, Award } from "lucide-react";
 import { toast } from "sonner";
 
@@ -44,7 +44,7 @@ function IntegrityPage() {
               <h3 className="font-display font-bold text-lg mb-4">Check your work's originality</h3>
               <textarea className="w-full h-64 bg-white/[0.03] border border-border rounded-xl p-4 text-sm outline-none focus:border-primary/40 resize-none font-mono"
                 defaultValue={`Artificial intelligence is reshaping Indian classrooms. From adaptive tutors to multilingual feedback, students now have access to personalised learning paths previously reserved for elite institutions...`} />
-              <button className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-xl px-5 py-3 font-semibold">
+              <button className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-xl px-5 py-3 font-semibold btn-shine">
                 Check Originality <ArrowRight className="w-4 h-4" />
               </button>
             </GlassCard>
@@ -147,11 +147,11 @@ function IntegrityPage() {
               <p className="mt-3 text-muted-foreground max-w-xl mx-auto italic">
                 "I commit to authentic learning. VidyaAI helps me understand, not just submit."
               </p>
-              <button
+              <RippleButton
                 onClick={() => toast.success("Pledge signed! 🛡️", { description: "Your integrity badge has been added to your dashboard." })}
-                className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-6 py-3 font-semibold hover:bg-primary-glow transition">
+                className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-6 py-3 font-semibold hover:bg-primary-glow transition btn-shine">
                 Sign Pledge <ArrowRight className="w-4 h-4" />
-              </button>
+              </RippleButton>
             </GlassCard>
           </div>
         )}

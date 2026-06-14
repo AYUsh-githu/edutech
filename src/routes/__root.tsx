@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { Toaster } from "sonner";
+import { StudentProvider } from "@/context/StudentContext";
 
 import appCss from "../styles.css?url";
 
@@ -114,8 +115,10 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
-      <Toaster theme="dark" position="top-right" richColors closeButton />
+      <StudentProvider>
+        <Outlet />
+        <Toaster theme="dark" position="top-right" richColors closeButton />
+      </StudentProvider>
     </QueryClientProvider>
   );
 }

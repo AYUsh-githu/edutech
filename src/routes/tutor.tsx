@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/vidya/AppShell";
-import { GlassCard, MasteryBar, MasteryRing, AIThinking } from "@/components/vidya/ui-bits";
+import { GlassCard, MasteryBar, MasteryRing, AIThinking, TypewriterText } from "@/components/vidya/ui-bits";
 import { Sparkles, Send, Mic, CheckCircle2, Lock, ChevronRight, Volume2, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
+import { useStudent } from "@/context/StudentContext";
 
 export const Route = createFileRoute("/tutor")({
   head: () => ({ meta: [{ title: "AI Tutor — VidyaAI" }] }),
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/tutor")({
 });
 
 function TutorPage() {
+  const { profile } = useStudent();
   const [hintsOpen, setHintsOpen] = useState(2);
   const [mastery, setMastery] = useState(52);
   const [thinking, setThinking] = useState(false);
@@ -50,7 +52,7 @@ function TutorPage() {
           <GlassCard className="reveal">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs px-2.5 py-1 rounded-full bg-primary/15 text-primary border border-primary/30">Physics</span>
-              <span className="text-xs px-2.5 py-1 rounded-full bg-white/5 border border-border">हिंदी</span>
+              <span className="text-xs px-2.5 py-1 rounded-full bg-white/5 border border-border">{profile.language}</span>
               <span className="ml-auto text-xs text-muted-foreground">Electromagnetic Induction</span>
             </div>
             <div className="mt-3 flex items-center gap-3">
@@ -122,15 +124,15 @@ function TutorPage() {
                   {thinking && <AIThinking />}
 
                   <div className="text-sm text-muted-foreground flex items-center gap-2">
-                    Do you want me to explain in Hindi? 🌐
-                    <button className="text-xs px-2.5 py-1 rounded-full border border-primary/40 text-primary hover:bg-primary/10">Yes, switch to Hindi</button>
+                    Do you want me to explain in {profile.language}? 🌐
+                    <button className="text-xs px-2.5 py-1 rounded-full border border-primary/40 text-primary hover:bg-primary/10">Yes, switch to {profile.language}</button>
                   </div>
                 </div>
               </div>
 
               <div className="flex justify-end">
                 <div className="bg-primary/15 border border-primary/30 rounded-2xl rounded-tr-sm p-3 text-sm">
-                  Yes, explain in Hindi
+                  Yes, explain in {profile.language}
                 </div>
               </div>
 
@@ -138,8 +140,12 @@ function TutorPage() {
                 <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0"><Sparkles className="w-4 h-4 text-primary" /></div>
                 <div className="flex-1">
                   <div className="bg-white/5 border border-border rounded-2xl rounded-tl-sm p-4 text-sm leading-relaxed">
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 mr-2">हिंदी</span>
-                    बिल्कुल! 🎉 फैराडे का नियम बताता है कि जब किसी coil से गुज़रने वाला चुंबकीय फ्लक्स (magnetic flux) बदलता है, तो उसमें एक EMF प्रेरित होती है।
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 mr-2">{profile.language}</span>
+                    <TypewriterText
+                      text="बिल्कुल! 🎉 फैराडे का नियम बताता है कि जब किसी coil से गुज़रने वाला चुंबकीय फ्लक्स (magnetic flux) बदलता है, तो उसमें एक EMF प्रेरित होती है।"
+                      speed={20}
+                      className="text-sm leading-relaxed"
+                    />
                   </div>
                 </div>
               </div>
@@ -178,7 +184,7 @@ function TutorPage() {
                     <button
                       onClick={handleSubmit}
                       disabled={selectedAnswer === null}
-                      className="mt-3 inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-primary text-primary-foreground font-semibold disabled:opacity-50">
+                      className="mt-3 inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-primary text-primary-foreground font-semibold disabled:opacity-50 btn-shine">
                       Submit Answer <ArrowRight className="w-3 h-3" />
                     </button>
 
@@ -280,7 +286,7 @@ function TutorPage() {
             <div className="space-y-3 text-xs">
               <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">Language</span>
-                <span className="px-2 py-1 rounded-md bg-white/5 border border-border">Hindi</span>
+                <span className="px-2 py-1 rounded-md bg-white/5 border border-border">{profile.language}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">Speed</span>

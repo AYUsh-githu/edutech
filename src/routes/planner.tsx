@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useId } from "react";
 import { AppShell } from "@/components/vidya/AppShell";
 import { GlassCard, MasteryBar } from "@/components/vidya/ui-bits";
 import { Calendar as CalIcon, Clock, ArrowRight, Lightbulb, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { useStudent, daysUntilExam } from "@/context/StudentContext";
 
 const weekSchedule: Record<string, Array<[string, string]>> = {
   Mon: [["Physics 45m", "var(--primary)"], ["Chem 30m", "var(--info)"]],
@@ -20,6 +22,9 @@ export const Route = createFileRoute("/planner")({
 });
 
 function PlannerPage() {
+  const { profile } = useStudent();
+  const examDays = daysUntilExam(profile.examDate);
+
   const today = new Date();
   const month = today.getMonth();
   const year = today.getFullYear();
@@ -38,8 +43,8 @@ function PlannerPage() {
           <GlassCard className="!p-4 flex items-center gap-3">
             <Clock className="w-5 h-5 text-primary" />
             <div>
-              <div className="text-xs text-muted-foreground">JEE Mains</div>
-              <div className="font-display font-bold text-2xl text-primary">12 days</div>
+              <div className="text-xs text-muted-foreground">{profile.targetExam} Countdown</div>
+              <div className="font-display font-bold text-2xl text-primary">{examDays} days remaining</div>
             </div>
           </GlassCard>
         </div>
@@ -65,7 +70,7 @@ function PlannerPage() {
               </div>
               <button
                 onClick={() => toast.loading("Generating your optimal study plan...", { duration: 2000 })}
-                className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-5 py-2.5 text-sm font-semibold hover:bg-primary-glow transition">
+                className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-full px-5 py-2.5 text-sm font-semibold hover:bg-primary-glow transition btn-shine">
                 Generate Optimal Plan <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -136,7 +141,7 @@ function PlannerPage() {
                 </div>
                 <div className="text-xs text-muted-foreground hidden sm:block">{c.time} min</div>
                 <div className="flex gap-2">
-                  <button className="text-xs px-3 py-1.5 rounded-full bg-primary text-primary-foreground font-semibold">Start Now</button>
+                  <button className="text-xs px-3 py-1.5 rounded-full bg-primary text-primary-foreground font-semibold btn-shine">Start Now</button>
                   <button className="text-xs px-3 py-1.5 rounded-full bg-white/5 border border-border text-muted-foreground hidden sm:inline">Snooze</button>
                 </div>
               </div>
@@ -168,6 +173,8 @@ function PlannerPage() {
 }
 
 function ReadinessGauge({ value }: { value: number }) {
+  const uid = useId().replace(/:/g, "");
+  const gradId = `gauge-${uid}`;
   const r = 80;
   const c = Math.PI * r;
   const offset = c - (value / 100) * c;
@@ -175,14 +182,14 @@ function ReadinessGauge({ value }: { value: number }) {
     <div className="relative" style={{ width: 200, height: 130 }}>
       <svg width={200} height={130} viewBox="0 0 200 120">
         <defs>
-          <linearGradient id="gauge" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#EF4444" />
             <stop offset="50%" stopColor="#F59E0B" />
             <stop offset="100%" stopColor="#22C55E" />
           </linearGradient>
         </defs>
         <path d={`M 20 100 A ${r} ${r} 0 0 1 180 100`} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="14" strokeLinecap="round" />
-        <path d={`M 20 100 A ${r} ${r} 0 0 1 180 100`} fill="none" stroke="url(#gauge)" strokeWidth="14" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={offset} />
+        <path d={`M 20 100 A ${r} ${r} 0 0 1 180 100`} fill="none" stroke={`url(#${gradId})`} strokeWidth="14" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={offset} />
       </svg>
       <div className="absolute inset-x-0 bottom-2 text-center">
         <div className="text-xs text-muted-foreground">Exam Readiness</div>

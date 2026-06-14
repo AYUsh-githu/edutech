@@ -1,7 +1,9 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
-  Home, Bot, FileText, Calendar, Globe, Shield, BarChart3, Settings, Flame, Sparkles,
+  Home, Bot, FileText, Calendar, Globe, Shield, BarChart3, Settings, Flame, Sparkles, LogOut,
 } from "lucide-react";
+import { useStudent, getFirstName } from "@/context/StudentContext";
+import { toast } from "sonner";
 
 const items = [
   { to: "/dashboard", label: "Dashboard", icon: Home },
@@ -16,6 +18,15 @@ const items = [
 
 export function AppSidebar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const { profile, avatarInitial, clearProfile } = useStudent();
+  const navigate = useNavigate();
+
+  const handleSignOut = () => {
+    clearProfile();
+    toast("Signed out. See you soon! 👋");
+    navigate({ to: "/signin" });
+  };
+
   return (
     <aside className="hidden lg:flex w-[240px] shrink-0 flex-col border-r border-border bg-background/60 backdrop-blur-xl sticky top-0 h-screen z-30">
       <div className="px-6 py-6">
@@ -30,12 +41,16 @@ export function AppSidebar() {
 
       <div className="px-4 pb-4">
         <div className="glass p-3 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground font-bold">
-            A
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground font-bold shrink-0">
+            {avatarInitial}
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-medium truncate">Namaste, Aryan 👋</div>
-            <div className="text-xs text-muted-foreground truncate">Class 11 · Science</div>
+            <div className="text-sm font-medium truncate">
+              Namaste, {getFirstName(profile.name)} 👋
+            </div>
+            <div className="text-xs text-muted-foreground truncate">
+              {profile.class} · {profile.stream.split(" ")[0]}
+            </div>
           </div>
         </div>
       </div>
@@ -50,7 +65,7 @@ export function AppSidebar() {
               to={it.to}
               className={`nav-sweep group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
                 active
-                  ? "bg-primary/10 text-primary border-l-2 border-primary"
+                  ? "bg-primary/10 text-primary border-l-2 border-primary nav-active-glow"
                   : "border-l-2 border-transparent text-muted-foreground hover:text-foreground hover:bg-white/5"
               }`}
             >
@@ -62,12 +77,19 @@ export function AppSidebar() {
         })}
       </nav>
 
-      <div className="p-4">
+      <div className="p-4 space-y-2">
         <div className="glass px-3 py-2.5 flex items-center gap-2 text-sm">
           <Flame className="w-4 h-4 text-primary" />
           <span className="text-muted-foreground">Today's Streak:</span>
           <span className="text-primary font-semibold ml-auto">7 days</span>
         </div>
+        <button
+          onClick={handleSignOut}
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 transition"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Sign out</span>
+        </button>
       </div>
     </aside>
   );

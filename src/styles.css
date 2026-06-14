@@ -2,20 +2,20 @@
 @source "../src";
 @import "tw-animate-css";
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
+ 
 @custom-variant dark (&:is(.dark *));
-
+ 
 @theme inline {
   --font-display: "Sora", system-ui, sans-serif;
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-
+ 
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-2xl: 24px;
-
+ 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -42,7 +42,7 @@
   --color-info: var(--info);
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
-
+ 
   --animate-shimmer: shimmer 2.5s linear infinite;
   --animate-pulse-glow: pulse-glow 3s ease-in-out infinite alternate;
   --animate-float: float 8s ease-in-out infinite;
@@ -51,7 +51,7 @@
   --animate-marquee: marquee 30s linear infinite;
   --animate-typewriter: typewriter 2.5s steps(30, end) infinite;
 }
-
+ 
 :root, .dark {
   --background: #09090b;
   --foreground: #FAFAFA;
@@ -89,7 +89,7 @@
   --sidebar-border: rgba(255, 255, 255, 0.08);
   --sidebar-ring: #FF6B2B;
 }
-
+ 
 @layer base {
   * { border-color: var(--color-border); }
   html { color-scheme: dark; }
@@ -100,9 +100,19 @@
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4, h5 { font-family: var(--font-display); letter-spacing: -0.03em; line-height: 1.1; }
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(255, 107, 43, 0.4), 0 0 16px rgba(255, 107, 43, 0.12);
+    border-color: rgba(255, 107, 43, 0.4) !important;
+    transition: box-shadow 0.2s cubic-bezier(0.16,1,0.3,1), border-color 0.2s;
+  }
 }
-
+ 
 @layer utilities {
   .glass {
     background: rgba(255, 255, 255, 0.04);
@@ -111,23 +121,42 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 20px;
   }
+ 
+  /* glass-hover: only animates border/shadow — NO transform here.
+     Transform is handled entirely by GlassCard JS (forward-lean tilt)
+     so there's zero conflict between CSS and inline styles.           */
   .glass-hover {
-    transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow   200ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .glass-hover:hover {
     border-color: rgba(255, 107, 43, 0.3);
     box-shadow: 0 20px 60px rgba(255, 107, 43, 0.1);
-    transform: translateY(-2px);
+    /* transform intentionally removed — GlassCard JS owns the transform */
   }
+  .glass:focus-within {
+    border-color: rgba(255, 107, 43, 0.35);
+    box-shadow: 0 0 0 1px rgba(255, 107, 43, 0.2), 0 0 20px rgba(255, 107, 43, 0.08);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+ 
   .text-gradient-orange {
-    background: linear-gradient(135deg, #FF6B2B 0%, #FF8C5A 50%, #FFB088 100%);
+    background: linear-gradient(
+      135deg,
+      #FF6B2B 0%,
+      #FF8C5A 25%,
+      #FFB088 50%,
+      #FF8C5A 75%,
+      #FF6B2B 100%
+    );
+    background-size: 300% auto;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+    animation: gradient-flow 4s linear infinite;
   }
-  .grain {
-    position: relative;
-  }
+ 
+  .grain { position: relative; }
   .grain::before {
     content: "";
     position: fixed;
@@ -139,26 +168,28 @@
     background-size: 200px 200px;
     z-index: 9999;
   }
-  .cursor-spotlight {
-    position: relative;
-  }
+ 
+  .cursor-spotlight { position: relative; }
   .cursor-spotlight::before {
     content: "";
     position: fixed;
     pointer-events: none;
     inset: 0;
-    background: radial-gradient(700px circle at var(--cx, 50%) var(--cy, 50%), rgba(255, 107, 43, 0.10), transparent 50%);
+    background: radial-gradient(
+      700px circle at var(--cx, 50%) var(--cy, 50%),
+      rgba(255, 107, 43, 0.10),
+      transparent 50%
+    );
     z-index: 9998;
     transition: background 0.1s;
   }
+ 
   .mask-fade {
     -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+    mask-image:         linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
   }
-  .nav-sweep {
-    position: relative;
-    overflow: hidden;
-  }
+ 
+  .nav-sweep { position: relative; overflow: hidden; }
   .nav-sweep::after {
     content: "";
     position: absolute;
@@ -170,13 +201,9 @@
     transition: left 0.4s cubic-bezier(0.16,1,0.3,1);
     pointer-events: none;
   }
-  .nav-sweep:hover::after {
-    left: 100%;
-  }
-  .shimmer-border {
-    position: relative;
-    overflow: hidden;
-  }
+  .nav-sweep:hover::after { left: 100%; }
+ 
+  .shimmer-border { position: relative; overflow: hidden; }
   .shimmer-border::after {
     content: "";
     position: absolute;
@@ -190,56 +217,300 @@
     mask-composite: exclude;
     animation: shimmer 3s linear infinite;
   }
+ 
+  /* ─── REVEAL — 3-D emergence from in front of screen ─────────────────────
+     Elements start large + close to viewer (positive Z / scaled up),
+     then settle naturally into the page. Smooth, cinematic, one direction.  */
   .reveal {
     opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+    transform: perspective(700px) scale(1.05) translateZ(40px);
+    transition:
+      opacity   0.65s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .reveal.in {
     opacity: 1;
-    transform: translateY(0);
+    transform: perspective(700px) scale(1) translateZ(0);
   }
+ 
   .scrollbar-none::-webkit-scrollbar { display: none; }
   .scrollbar-none { scrollbar-width: none; }
+ 
+  .ripple-btn { position: relative; overflow: hidden; }
+}
+ 
+/* ─── PREMIUM PAGE LANDING ANIMATION ──────────────────────────────────────────
+   A smooth, GPU-accelerated transition combining camera blur, 3-D perspective,
+   scale, and translation for a fluid, high-end feel.                         */
+@keyframes pageLanding {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translateZ(30px) translateY(12px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translateZ(0) translateY(0);
+    filter: blur(0);
+  }
 }
 
+.animate-page-landing {
+  animation: pageLanding 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+ 
+/* ─── KEYFRAMES ──────────────────────────────────────────────────────────── */
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
 }
 @keyframes pulse-glow {
-  0% { opacity: 0.4; transform: scale(1); }
+  0%   { opacity: 0.4; transform: scale(1); }
   100% { opacity: 0.8; transform: scale(1.05); }
 }
 @keyframes float {
   0%,100% { transform: translateY(0px); }
-  50% { transform: translateY(-12px); }
+  50%      { transform: translateY(-12px); }
 }
 @keyframes drift {
   0%,100% { transform: translate(0,0) scale(1); }
-  33% { transform: translate(40px,-30px) scale(1.05); }
-  66% { transform: translate(-30px,20px) scale(0.95); }
+  33%     { transform: translate(40px,-30px) scale(1.05); }
+  66%     { transform: translate(-30px,20px) scale(0.95); }
 }
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes marquee {
   from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  to   { transform: translateX(-50%); }
 }
 @keyframes blink {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+  50%       { opacity: 0.3; }
 }
 @keyframes confetti {
-  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  0%   { transform: translateY(0) rotate(0); opacity: 1; }
   100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
 }
 @keyframes sweepReveal {
   from { left: -60%; }
-  to { left: 110%; }
+  to   { left: 110%; }
 }
+@keyframes gradient-flow {
+  0%   { background-position: 0% center; }
+  100% { background-position: 300% center; }
+}
+@keyframes ripple-expand {
+  from { width: 0;     height: 0;     opacity: 0.4; }
+  to   { width: 300px; height: 300px; opacity: 0; }
+}
+@keyframes btn-shine {
+  from { left: -100%; }
+  to   { left:  150%; }
+}
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0deg); }
+  10%  { transform: rotate( 15deg); }
+  20%  { transform: rotate(-12deg); }
+  30%  { transform: rotate( 10deg); }
+  40%  { transform: rotate( -8deg); }
+  50%  { transform: rotate(  6deg); }
+  60%  { transform: rotate( -4deg); }
+  70%  { transform: rotate(  2deg); }
+}
+@keyframes active-glow {
+  0%, 100% { box-shadow: inset 0 0 12px rgba(255,107,43,0.08); }
+  50%       { box-shadow: inset 0 0 20px rgba(255,107,43,0.15); }
+}
+@keyframes icon-bounce {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+ 
+/* ─── CLAY BUTTON (soft 3D puffy look for primary CTAs) ──────────────── */
+.clay-btn {
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.15) inset,
+    0 -2px 0 rgba(0,0,0,0.25) inset,
+    0 6px 16px -4px rgba(255,107,43,0.5),
+    0 2px 4px rgba(0,0,0,0.4);
+  transform: translateY(0px);
+  transition: box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+}
+.clay-btn:hover {
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.2) inset,
+    0 -2px 0 rgba(0,0,0,0.3) inset,
+    0 10px 28px -6px rgba(255,107,43,0.6),
+    0 4px 8px rgba(0,0,0,0.4);
+  transform: translateY(-3px);
+}
+.clay-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.1) inset,
+    0 -1px 0 rgba(0,0,0,0.2) inset,
+    0 2px 8px rgba(255,107,43,0.3);
+}
+
+/* ─── CLAY BADGE (for achievement/mastery badges) ─────────────────────── */
+.clay-badge {
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.12) inset,
+    0 4px 12px -3px rgba(255,107,43,0.3),
+    0 1px 3px rgba(0,0,0,0.3);
+  border-radius: 999px;
+}
+
+/* ─── NEON ACTIVE BORDER (for active states) ──────────────────────────── */
+.neon-border-active {
+  border-color: rgba(255,107,43,0.5) !important;
+  box-shadow:
+    0 0 0 1px rgba(255,107,43,0.2),
+    0 0 16px -4px rgba(255,107,43,0.4),
+    0 1px 0 rgba(255,255,255,0.08) inset;
+}
+
+/* ─── INTERACTIVE SCALE — micro lift on hover ─────────────────────────── */
+.hover-lift {
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1),
+              box-shadow 0.25s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-2px) scale(1.01);
+}
+.hover-lift:active {
+  transform: translateY(0px) scale(0.99);
+}
+
+/* ─── PROGRESS RING GLOW ──────────────────────────────────────────────── */
+.ring-glow {
+  filter: drop-shadow(0 0 8px rgba(255,107,43,0.5));
+}
+
+/* ─── SKELETON SHIMMER ───────────────────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(90deg,
+    rgba(255,255,255,0.04) 0%,
+    rgba(255,255,255,0.08) 50%,
+    rgba(255,255,255,0.04) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+/* ─── FAB PULSE ─────────────────────────────────────────────────────── */
+@keyframes fab-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,107,43,0.4), 0 8px 24px -6px rgba(255,107,43,0.5); }
+  50%       { box-shadow: 0 0 0 8px rgba(255,107,43,0), 0 8px 32px -4px rgba(255,107,43,0.6); }
+}
+.fab-pulse {
+  animation: fab-pulse 2.4s ease-in-out infinite;
+}
+
+/* ─── SLIDE-IN PANEL ─────────────────────────────────────────────────── */
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in-right { animation: slideInRight 0.35s cubic-bezier(0.16,1,0.3,1) both; }
+.animate-slide-in-left  { animation: slideInLeft  0.35s cubic-bezier(0.16,1,0.3,1) both; }
+
+/* ─── STAGGER DELAY HELPERS ──────────────────────────────────────────── */
+.stagger-1 { animation-delay: 60ms;  }
+.stagger-2 { animation-delay: 120ms; }
+.stagger-3 { animation-delay: 180ms; }
+.stagger-4 { animation-delay: 240ms; }
+.stagger-5 { animation-delay: 300ms; }
+
+/* ─── WORD FLIP (for cycling text) ───────────────────────────────────── */
+@keyframes wordFlip {
+  0%   { opacity: 0; transform: translateY(12px) rotateX(-30deg); filter: blur(4px); }
+  30%  { opacity: 1; transform: translateY(0)    rotateX(0deg);   filter: blur(0); }
+  70%  { opacity: 1; transform: translateY(0)    rotateX(0deg);   filter: blur(0); }
+  100% { opacity: 0; transform: translateY(-12px) rotateX(30deg); filter: blur(4px); }
+}
+.animate-word-flip {
+  animation: wordFlip 2.4s cubic-bezier(0.16,1,0.3,1) both;
+  display: inline-block;
+  perspective: 600px;
+}
+
+/* ─── INPUT FOCUS GLOW ───────────────────────────────────────────────── */
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  box-shadow:
+    0 0 0 1px rgba(255,107,43,0.5),
+    0 0 20px rgba(255,107,43,0.15),
+    0 1px 0 rgba(255,255,255,0.06) inset;
+  border-color: rgba(255,107,43,0.5) !important;
+  transition: box-shadow 0.25s cubic-bezier(0.16,1,0.3,1), border-color 0.25s;
+}
+
+/* ─── DONE/CHECKED STATE (for schedule items) ────────────────────────── */
+@keyframes checkPop {
+  0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+  60%  { transform: scale(1.3) rotate(5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg);   opacity: 1; }
+}
+.check-pop { animation: checkPop 0.4s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+/* ─── TOOLTIP ────────────────────────────────────────────────────────── */
+.tooltip-wrap { position: relative; }
+.tooltip-wrap .tooltip-label {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(17,17,19,0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: #FAFAFA;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  z-index: 50;
+}
+.tooltip-wrap:hover .tooltip-label { opacity: 1; }
+
+/* ─── COMPONENT CLASSES ──────────────────────────────────────────────────── */
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  pointer-events: none;
+}
+.btn-shine:hover::after {
+  animation: btn-shine 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+ 
+.bell-hover:hover svg {
+  animation: bell-ring 0.7s cubic-bezier(0.16,1,0.3,1);
+  transform-origin: top center;
+}
+ 
+.nav-active-glow {
+  animation: active-glow 3s ease-in-out infinite;
+}
+.nav-active-glow svg {
+  animation: icon-bounce 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+ 
 .dot-pulse > span {
   display: inline-block;
   width: 8px; height: 8px;
@@ -250,3 +521,22 @@
 }
 .dot-pulse > span:nth-child(2) { animation-delay: 0.2s; }
 .dot-pulse > span:nth-child(3) { animation-delay: 0.4s; }
+ 
+/* ─── REDUCED MOTION OVERRIDE ────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration:       0.01ms !important;
+    animation-iteration-count: 1     !important;
+    transition-duration:      0.01ms !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .animate-page-landing {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
